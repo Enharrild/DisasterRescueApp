@@ -1,8 +1,9 @@
+
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Disaster Rescue</title>
 
     <style>
@@ -18,8 +19,7 @@
         #unity-canvas {
             display: block;
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100vw;
             height: 100vh;
             width: 100dvw;
@@ -57,53 +57,46 @@
         <p>Please rotate your device</p>
     </div>
 
-    <script src="Build/DisasterRescue.loader.js"></script>
+    <script src="Build/disasterreascueapp.loader.js"></script>
 
     <script>
         // Wake Lock
         let wakeLock = null;
-        let requestingWakeLock = false;
-        let activated = false;
+        let requesting = false;
 
         async function activateWakeLock() {
             if (!("wakeLock" in navigator) ||
                 document.visibilityState !== "visible" ||
-                requestingWakeLock ||
+                requesting ||
                 (wakeLock && !wakeLock.released)) {
                 return;
             }
 
-            requestingWakeLock = true;
+            requesting = true;
 
             try {
                 wakeLock = await navigator.wakeLock.request("screen");
+                console.log("Wake Lock active");
             } catch (error) {
-                console.log(error);
+                console.log("Wake Lock failed:", error);
             } finally {
-                requestingWakeLock = false;
+                requesting = false;
             }
         }
 
-        document.addEventListener("pointerdown", () => {
-            activated = true;
-            activateWakeLock();
-        });
-
-        document.addEventListener("visibilitychange", () => {
-            if (activated) {
-                activateWakeLock();
-            }
-        });
+        document.addEventListener("pointerdown", activateWakeLock, true);
+        document.addEventListener("visibilitychange", activateWakeLock);
+        window.addEventListener("focus", activateWakeLock);
 
         // Unity
         createUnityInstance(document.querySelector("#unity-canvas"), {
             arguments: [],
-            dataUrl: "Build/DisasterRescue.data",
-            frameworkUrl: "Build/DisasterRescue.framework.js",
-            codeUrl: "Build/DisasterRescue.wasm",
+            dataUrl: "Build/disasterreascueapp.data",
+            frameworkUrl: "Build/disasterreascueapp.framework.js",
+            codeUrl: "Build/disasterreascueapp.wasm",
             streamingAssetsUrl: "StreamingAssets",
             companyName: "DefaultCompany",
-            productName: "GameCompanion.Unity",
+            productName: "Disaster Rescue",
             productVersion: "1.0",
             matchWebGLToCanvasSize: true
         }).catch((message) => {
