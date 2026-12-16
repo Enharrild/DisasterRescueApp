@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -57,7 +56,7 @@
         <p>Please rotate your device</p>
     </div>
 
-    <script src="Build/disasterreascueapp.loader.js"></script>
+    <script src="Build/DisasterRescueApp.loader.js"></script>
 
     <script>
         // Wake Lock
@@ -77,6 +76,11 @@
             try {
                 wakeLock = await navigator.wakeLock.request("screen");
                 console.log("Wake Lock active");
+
+                wakeLock.addEventListener("release", () => {
+                    console.log("Wake Lock released");
+                });
+
             } catch (error) {
                 console.log("Wake Lock failed:", error);
             } finally {
@@ -91,9 +95,9 @@
         // Unity
         createUnityInstance(document.querySelector("#unity-canvas"), {
             arguments: [],
-            dataUrl: "Build/disasterreascueapp.data",
-            frameworkUrl: "Build/disasterreascueapp.framework.js",
-            codeUrl: "Build/disasterreascueapp.wasm",
+            dataUrl: "Build/DisasterRescueApp.data",
+            frameworkUrl: "Build/DisasterRescueApp.framework.js",
+            codeUrl: "Build/DisasterRescueApp.wasm",
             streamingAssetsUrl: "StreamingAssets",
             companyName: "DefaultCompany",
             productName: "Disaster Rescue",
